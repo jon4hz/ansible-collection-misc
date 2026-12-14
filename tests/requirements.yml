@@ -1,0 +1,4 @@
+---
+# collection dependencies for tests
+collections:
+  - name: containers.podman

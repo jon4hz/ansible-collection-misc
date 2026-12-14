@@ -1,0 +1,17 @@
+---
+argument_specs:
+  main:
+    short_description: Install the Bar Moons font, half circles for prompt-style bar segments.
+    description:
+      - Installs the Bar Moons font to C(~/.local/share/fonts) of every user.
+      - The font holds three glyphs, each exactly one line tall, C(U+E0B4) (half
+        disc bulging right), C(U+E0B6) (half disc bulging left) and C(U+E0C0)
+        (block with a half disc cut out of its left side).
+    options:
+      bar_moons_users:
+        description:
+          - Users to install the font for. They must already exist.
+        type: list
+        elements: str
+        required: false
+        default: []

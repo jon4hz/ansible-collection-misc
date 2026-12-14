@@ -1,0 +1,24 @@
+---
+argument_specs:
+  main:
+    short_description: Install a script that switches the Umbriel workspace on all monitors at once.
+    description:
+      - Installs C(umbriel-workspace-sync) to C(~/.local/bin) of every user.
+      - Umbriel switches workspaces per monitor. While the script runs, a
+        switch on one monitor moves the others to the same position.
+      - The role does not start the script. Add it to C(general.autostart) of
+        the Umbriel config.
+    options:
+      umbriel_workspace_sync_packages:
+        description: Packages the script needs.
+        type: list
+        elements: str
+        required: false
+        default: ["jq"]
+      umbriel_workspace_sync_users:
+        description:
+          - Users to install the script for. They must already exist.
+        type: list
+        elements: str
+        required: false
+        default: []

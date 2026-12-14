@@ -1,0 +1,13 @@
+---
+- name: Converge
+  hosts: all
+  become: true
+  gather_facts: true
+  vars:
+    bar_moons_users:
+      - cyclops
+      - storm
+  tasks:
+    - name: Run the bar_moons role
+      ansible.builtin.include_role:
+        name: jon4hz.misc.bar_moons

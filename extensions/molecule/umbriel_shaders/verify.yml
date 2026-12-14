@@ -1,0 +1,27 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Stat a file of every effect for each user
+      ansible.builtin.stat:
+        path: "/home/{{ item[0] }}/.config/umbriel/shaders/{{ item[1] }}"
+      loop: >-
+        {{ ['cyclops', 'storm'] | product([
+          'sharing/effect.toml',
+          'sharing/shader.glsl',
+          'community/animation/tv-glitch/effect.toml',
+          'community/animation/tv-glitch/shader.glsl',
+        ]) }}
+      register: umbriel_shaders_stat
+
+    - name: The shaders are installed and belong to the user
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.pw_name == item.item[0]
+          - item.stat.mode == '0644'
+      loop: "{{ umbriel_shaders_stat.results }}"
+      loop_control:
+        label: "{{ item.item | join(': ') }}"

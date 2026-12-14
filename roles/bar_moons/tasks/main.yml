@@ -1,0 +1,23 @@
+---
+- name: Look up the users
+  ansible.builtin.getent:
+    database: passwd
+
+- name: Create the font directory
+  ansible.builtin.file:
+    path: "{{ ansible_facts['getent_passwd'][item][4] }}/.local/share/fonts"
+    state: directory
+    owner: "{{ item }}"
+    group: "{{ ansible_facts['getent_passwd'][item][2] }}"
+    mode: "0755"
+  loop: "{{ bar_moons_users }}"
+
+# Built by files/mkfont.py
+- name: Install the font
+  ansible.builtin.copy:
+    src: BarMoons.ttf
+    dest: "{{ ansible_facts['getent_passwd'][item][4] }}/.local/share/fonts/BarMoons.ttf"
+    owner: "{{ item }}"
+    group: "{{ ansible_facts['getent_passwd'][item][2] }}"
+    mode: "0644"
+  loop: "{{ bar_moons_users }}"

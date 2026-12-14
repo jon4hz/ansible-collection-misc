@@ -1,0 +1,6 @@
+---
+minor_changes:
+  - Add the ``bar_moons`` role to install the Bar Moons font.
+  - Add the ``neon_city_wallpapers`` role to install the Neon City wallpapers.
+  - Add the ``umbriel_shaders`` role to install shader effects for the Umbriel compositor.
+  - Add the ``umbriel_workspace_sync`` role to install a script that switches the Umbriel workspace on all monitors at once.

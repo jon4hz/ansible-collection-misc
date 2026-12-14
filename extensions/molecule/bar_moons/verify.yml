@@ -1,0 +1,21 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Stat the font of each user
+      ansible.builtin.stat:
+        path: "/home/{{ item }}/.local/share/fonts/BarMoons.ttf"
+      loop: [cyclops, storm]
+      register: bar_moons_font_stat
+
+    - name: The font is installed and belongs to the user
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.pw_name == item.item
+          - item.stat.mode == '0644'
+      loop: "{{ bar_moons_font_stat.results }}"
+      loop_control:
+        label: "{{ item.item }}"

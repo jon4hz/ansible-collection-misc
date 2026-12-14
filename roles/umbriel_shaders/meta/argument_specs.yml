@@ -1,0 +1,18 @@
+---
+argument_specs:
+  main:
+    short_description: Install a set of shader effects for the Umbriel compositor.
+    description:
+      - Installs shader effects to C(~/.config/umbriel/shaders) of every user.
+      - Umbriel only loads an effect when its C(effect.toml) is listed under
+        C(include.files) of the Umbriel config. Run this role before the one
+        that writes that config, validation fails while an included file is
+        missing.
+    options:
+      umbriel_shaders_users:
+        description:
+          - Users to install the shaders for. They must already exist.
+        type: list
+        elements: str
+        required: false
+        default: []

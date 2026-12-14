@@ -1,0 +1,21 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Find the wallpapers of each user
+      ansible.builtin.find:
+        paths: "/home/{{ item }}/Pictures/wallpaper/neon-city"
+      loop: [cyclops, storm]
+      register: neon_city_wallpapers_found
+
+    - name: All five wallpapers are there and belong to the user
+      ansible.builtin.assert:
+        that:
+          - item.files | length == 5
+          - item.files | map(attribute='pw_name') | unique == [item.item]
+          - item.files | map(attribute='mode') | unique == ['0644']
+      loop: "{{ neon_city_wallpapers_found.results }}"
+      loop_control:
+        label: "{{ item.item }}"

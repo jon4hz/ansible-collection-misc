@@ -1,0 +1,13 @@
+---
+- name: Converge
+  hosts: all
+  become: true
+  gather_facts: true
+  vars:
+    neon_city_wallpapers_users:
+      - cyclops
+      - storm
+  tasks:
+    - name: Run the neon_city_wallpapers role
+      ansible.builtin.include_role:
+        name: jon4hz.misc.neon_city_wallpapers

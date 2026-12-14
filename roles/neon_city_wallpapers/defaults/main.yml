@@ -1,0 +1,6 @@
+---
+# Users to install the wallpapers for, they must already exist
+neon_city_wallpapers_users: []
+
+# Directory for the wallpapers, relative to the home of each user
+neon_city_wallpapers_dir: Pictures/wallpaper/neon-city

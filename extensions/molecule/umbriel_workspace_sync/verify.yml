@@ -1,0 +1,29 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Stat the script of each user
+      ansible.builtin.stat:
+        path: "/home/{{ item }}/.local/bin/umbriel-workspace-sync"
+      loop: [cyclops, storm]
+      register: umbriel_workspace_sync_stat
+
+    - name: The script is installed, executable and belongs to the user
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.pw_name == item.item
+          - item.stat.mode == '0755'
+      loop: "{{ umbriel_workspace_sync_stat.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+
+    - name: The script parses and jq is installed
+      ansible.builtin.command:
+        cmd: "{{ item }}"
+      loop:
+        - sh -n /home/storm/.local/bin/umbriel-workspace-sync
+        - jq --version
+      changed_when: false

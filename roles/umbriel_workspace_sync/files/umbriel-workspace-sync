@@ -1,0 +1,31 @@
+#!/bin/sh
+# Managed by Ansible
+# Keep every monitor on the same workspace position: when the workspace
+# changes on one monitor, switch the others to the same position. Umbriel
+# only switches the focused monitor.
+
+state() { umbriel workspaces --json | jq -r "$1"; }
+active='[.[] | select(.active) | "\(.output)=\(.index)"] | sort | join(" ")'
+
+last=$(state "$active")
+umbriel subscribe workspaces | while read -r _; do
+  # Every event is only a trigger and the state is read fresh, so the events
+  # caused by the switches below find nothing left to do. Focus changes fire
+  # too and must not switch anything.
+  [ "$(state "$active")" = "$last" ] && continue
+  # One "output position" line for each monitor that is off the focused
+  # one's position. A monitor with fewer workspaces goes to its last one.
+  # Switching focuses the monitor, so the focused one comes last to get the
+  # focus back.
+  state '(map(select(.focused))[0] // empty) as $f
+    | (group_by(.output)[]
+       | select(.[0].output != $f.output)
+       | {out: .[0].output, to: ([$f.index, length] | min), at: map(select(.active))[0].index}
+       | select(.to != .at)
+       | "\(.out) \(.to)"),
+      "\($f.output) \($f.index)"' |
+    while read -r output index; do
+      umbriel msg workspace-switch --index "$index" --output "$output"
+    done
+  last=$(state "$active")
+done

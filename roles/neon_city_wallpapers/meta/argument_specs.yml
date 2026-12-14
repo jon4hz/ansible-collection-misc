@@ -1,0 +1,22 @@
+---
+argument_specs:
+  main:
+    short_description: Install the Neon City wallpapers.
+    description:
+      - Installs the five Neon City wallpapers to a directory in the home of
+        every user.
+      - The pictures are from U(https://github.com/Aspekt12/my-arch-rice).
+    options:
+      neon_city_wallpapers_users:
+        description:
+          - Users to install the wallpapers for. They must already exist.
+        type: list
+        elements: str
+        required: false
+        default: []
+      neon_city_wallpapers_dir:
+        description:
+          - Directory for the wallpapers, relative to the home of each user.
+        type: str
+        required: false
+        default: Pictures/wallpaper/neon-city

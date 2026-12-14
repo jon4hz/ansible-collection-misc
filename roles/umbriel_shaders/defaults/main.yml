@@ -1,0 +1,3 @@
+---
+# Users to install the shaders for, they must already exist
+umbriel_shaders_users: []

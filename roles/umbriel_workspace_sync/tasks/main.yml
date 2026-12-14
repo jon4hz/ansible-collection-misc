@@ -1,0 +1,27 @@
+---
+- name: Install the packages the script needs
+  ansible.builtin.package:
+    name: "{{ umbriel_workspace_sync_packages }}"
+    state: present
+
+- name: Look up the users
+  ansible.builtin.getent:
+    database: passwd
+
+- name: Create the directory for the script
+  ansible.builtin.file:
+    path: "{{ ansible_facts['getent_passwd'][item][4] }}/.local/bin"
+    state: directory
+    owner: "{{ item }}"
+    group: "{{ ansible_facts['getent_passwd'][item][2] }}"
+    mode: "0755"
+  loop: "{{ umbriel_workspace_sync_users }}"
+
+- name: Install the script
+  ansible.builtin.copy:
+    src: umbriel-workspace-sync
+    dest: "{{ ansible_facts['getent_passwd'][item][4] }}/.local/bin/umbriel-workspace-sync"
+    owner: "{{ item }}"
+    group: "{{ ansible_facts['getent_passwd'][item][2] }}"
+    mode: "0755"
+  loop: "{{ umbriel_workspace_sync_users }}"

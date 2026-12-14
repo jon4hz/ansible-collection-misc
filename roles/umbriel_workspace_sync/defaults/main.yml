@@ -1,0 +1,7 @@
+---
+# Packages the script needs
+umbriel_workspace_sync_packages:
+  - jq
+
+# Users to install the script for, they must already exist
+umbriel_workspace_sync_users: []

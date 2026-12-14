@@ -1,0 +1,24 @@
+---
+- name: Look up the users
+  ansible.builtin.getent:
+    database: passwd
+
+- name: Create the wallpaper directory
+  ansible.builtin.file:
+    path: "{{ ansible_facts['getent_passwd'][item][4] }}/{{ neon_city_wallpapers_dir }}"
+    state: directory
+    owner: "{{ item }}"
+    group: "{{ ansible_facts['getent_passwd'][item][2] }}"
+    mode: "0755"
+  loop: "{{ neon_city_wallpapers_users }}"
+
+# From https://github.com/Aspekt12/my-arch-rice/tree/main/wallpapers
+- name: Install the wallpapers
+  ansible.builtin.copy:
+    src: neon-city/
+    dest: "{{ ansible_facts['getent_passwd'][item][4] }}/{{ neon_city_wallpapers_dir }}/"
+    owner: "{{ item }}"
+    group: "{{ ansible_facts['getent_passwd'][item][2] }}"
+    mode: "0644"
+    directory_mode: "0755"
+  loop: "{{ neon_city_wallpapers_users }}"

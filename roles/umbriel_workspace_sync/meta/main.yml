@@ -1,0 +1,18 @@
+---
+galaxy_info:
+  author: jon4hz
+  description: Install a script that switches the Umbriel workspace on all monitors at once.
+  license: GPL-3.0-or-later
+  min_ansible_version: "2.15"
+  platforms:
+    - name: ArchLinux
+      versions:
+        - all
+    - name: Fedora
+      versions:
+        - all
+  galaxy_tags:
+    - umbriel
+    - noctalia
+
+dependencies: []

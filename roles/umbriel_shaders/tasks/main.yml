@@ -1,0 +1,23 @@
+---
+- name: Look up the users
+  ansible.builtin.getent:
+    database: passwd
+
+- name: Create the shader directory
+  ansible.builtin.file:
+    path: "{{ ansible_facts['getent_passwd'][item][4] }}/.config/umbriel/shaders"
+    state: directory
+    owner: "{{ item }}"
+    group: "{{ ansible_facts['getent_passwd'][item][2] }}"
+    mode: "0755"
+  loop: "{{ umbriel_shaders_users }}"
+
+- name: Install the shaders
+  ansible.builtin.copy:
+    src: shaders/
+    dest: "{{ ansible_facts['getent_passwd'][item][4] }}/.config/umbriel/shaders/"
+    owner: "{{ item }}"
+    group: "{{ ansible_facts['getent_passwd'][item][2] }}"
+    mode: "0644"
+    directory_mode: "0755"
+  loop: "{{ umbriel_shaders_users }}"
