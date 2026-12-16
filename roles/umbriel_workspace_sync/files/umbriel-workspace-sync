@@ -1,17 +1,52 @@
 #!/bin/sh
 # Managed by Ansible
-# Keep every monitor on the same workspace position: when the workspace
-# changes on one monitor, switch the others to the same position. Umbriel
-# only switches the focused monitor.
+# Treat the workspaces of all monitors as one list: when the workspace changes
+# on one monitor, switch the others to the same position, and keep the dynamic
+# workspace lists of all monitors at the same length. Umbriel only switches
+# the focused monitor and grows every list on its own.
 
 state() { umbriel workspaces --json | jq -r "$1"; }
 active='[.[] | select(.active) | "\(.output)=\(.index)"] | sort | join(" ")'
 
+# Grow and shrink all monitors together: one empty workspace after the last
+# one in use on any monitor. This sets a fixed count, because a dynamic list
+# drops empty workspaces in the middle and moves the windows behind them to
+# another position.
+level() {
+  sections=$(umbriel config get output 2>/dev/null) || sections='{}'
+  outputs=$(umbriel outputs --json)
+  umbriel workspaces --json |
+    jq -r --argjson sections "$sections" --argjson outputs "$outputs" '
+      ($sections | with_entries(.key |= ascii_downcase)) as $s
+      # A section by monitor identity hides the one by connector completely,
+      # so only add to the section in use or its other settings are lost.
+      | [$outputs[] | select(.enabled)
+         | (.config_name // "") as $id
+         | (if $s | has($id | ascii_downcase) then $id else .name end) as $key
+         | {name, $key, count: $s[$key | ascii_downcase].workspaces}] as $o
+      | ($o | map({key: .name, value: .count}) | from_entries) as $count
+      # Windows of an unplugged monitor wait behind the end of the list of
+      # another one until it returns. Counting them would grow it forever.
+      # A disabled monitor, like a laptop with its lid closed, is not in $count.
+      | [.[] | select(.output as $out | $count | has($out))
+         | select(.index <= ($count[.output] // 64))
+         # The workspace in view counts as used, it must not vanish
+         | if .occupied then .index + 1 elif .active then .index else 1 end]
+      | ([max // 1, 64] | min) as $want
+      | $o[] | select(.count != $want)
+      | "\($want) output.\(.key | tojson).workspaces"' |
+    while read -r want key; do
+      umbriel config set "$key" "$want"
+    done
+}
+
+level
 last=$(state "$active")
 umbriel subscribe workspaces | while read -r _; do
   # Every event is only a trigger and the state is read fresh, so the events
-  # caused by the switches below find nothing left to do. Focus changes fire
+  # caused by the changes below find nothing left to do. Focus changes fire
   # too and must not switch anything.
+  level
   [ "$(state "$active")" = "$last" ] && continue
   # One "output position" line for each monitor that is off the focused
   # one's position. A monitor with fewer workspaces goes to its last one.

@@ -6,8 +6,15 @@ Umbriel switches workspaces per monitor. This role installs
 `umbriel-workspace-sync` to `~/.local/bin` of every user in
 `umbriel_workspace_sync_users`, together with `jq`, which the script needs.
 While the script runs, a workspace switch on one monitor moves all other
-monitors to the same position. A monitor with fewer workspaces goes to its
-last one.
+monitors to the same position.
+
+The script also keeps the workspace lists of all monitors at the same length:
+one empty workspace after the last one in use on any monitor. They grow and
+shrink together, and an empty workspace in between stays, so positions never
+shift. For this it overrides `output.<name>.workspaces` at runtime, also for
+monitors without an `output` section. Do not set `workspaces` or
+`min_workspaces` there yourself: Umbriel rejects the latter together with a
+fixed count.
 
 The role does not start the script. Start it with the session, for example
 with the `umbriel` role of the `jon4hz.noctalia` collection:

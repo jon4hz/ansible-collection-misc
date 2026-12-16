@@ -5,7 +5,8 @@ argument_specs:
     description:
       - Installs C(umbriel-workspace-sync) to C(~/.local/bin) of every user.
       - Umbriel switches workspaces per monitor. While the script runs, a
-        switch on one monitor moves the others to the same position.
+        switch on one monitor moves the others to the same position, and the
+        workspace lists of all monitors grow and shrink together.
       - The role does not start the script. Add it to C(general.autostart) of
         the Umbriel config.
     options:
